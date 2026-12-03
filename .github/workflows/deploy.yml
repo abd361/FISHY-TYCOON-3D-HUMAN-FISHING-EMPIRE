@@ -13,7 +13,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: github-pages
   cancel-in-progress: true
 
 jobs:
@@ -25,29 +25,35 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
+      # Download repository files
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Install Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
+      # Install project dependencies
       - name: Install dependencies
         run: npm install
 
+      # Build the 3D browser game
       - name: Build game
         run: npm run build
 
-      - name: Setup GitHub Pages
+      # Configure GitHub Pages
+      - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload game
+      # Upload built game
+      - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
 
-      - name: Publish game
+      # Publish game publicly
+      - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
